@@ -1,12 +1,37 @@
-# Build the Docker image
+# SETUP (One-time on Ubuntu host)
+# Load required kernel modules
+sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"
+sudo modprobe ashmem_linux
+
+# Verify modules loaded
+lsmod | grep -E "binder|ashmem"
+
+# METHOD 1: Using docker-compose (Recommended - easiest)
+docker-compose up -d
+
+# Check logs
+docker-compose logs -f
+
+# Stop everything
+docker-compose down
+
+# METHOD 2: Manual - two separate containers
+# Step 1: Run Redroid container
+docker run -itd --rm --privileged --name redroid -p 5555:5555 redroid/redroid:12.0.0_64only-latest
+
+# Step 2: Build API image
 docker build -t redroid-api .
 
-# Run the container (requires kernel modules loaded on host)
-docker run -itd --rm --privileged --name redroid-api -p 5555:5555 -p 8000:8000 redroid-api
+# Step 3: Run API container (connects to redroid container)
+docker run -itd --rm --name redroid-api --link redroid:redroid -e REDROID_HOST=redroid -p 8000:8000 redroid-api
 
-# Check container logs
+# Check API logs
 docker logs -f redroid-api
 
+# Stop containers
+docker stop redroid-api redroid
+
+# TESTING
 # Test API health
 curl http://localhost:8000/health
 
@@ -17,11 +42,4 @@ curl -X POST http://localhost:8000/session/generate \
 
 # Run Python test client
 python3 test_client.py
-
-# Stop container
-docker stop redroid-api
-
-# Required kernel modules on Ubuntu host:
-sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"
-sudo modprobe ashmem_linux
 

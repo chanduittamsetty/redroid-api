@@ -51,10 +51,15 @@ async def health():
         devices = result.stdout
         logger.info(f"ADB devices: {devices}")
         
+        # Check for any connected device
+        device_lines = [line for line in devices.split('\n') if 'device' in line and 'List of devices' not in line]
+        connected = len(device_lines) > 0
+        
         return {
             "status": "healthy",
-            "redroid_connected": "localhost:5555" in devices or "127.0.0.1:5555" in devices,
-            "adb_output": devices
+            "redroid_connected": connected,
+            "adb_output": devices,
+            "connected_devices": len(device_lines)
         }
     except Exception as e:
         logger.error(f"Health check failed: {str(e)}")

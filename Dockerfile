@@ -1,11 +1,8 @@
-FROM redroid/redroid:12.0.0_64only-latest
+FROM python:3.11-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y \
-    python3 \
-    python3-pip \
-    python3-venv \
     adb \
     curl \
     && rm -rf /var/lib/apt/lists/*
@@ -17,11 +14,11 @@ RUN pip3 install --no-cache-dir -r requirements.txt
 
 COPY api.py .
 COPY session_generator.py .
-COPY startup.sh .
+COPY entrypoint.sh .
 
-RUN chmod +x startup.sh
+RUN chmod +x entrypoint.sh
 
-EXPOSE 5555 8000
+EXPOSE 8000
 
-CMD ["/app/startup.sh"]
+CMD ["/app/entrypoint.sh"]
 

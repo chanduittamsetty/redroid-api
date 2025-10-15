@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  redroid:
+    image: redroid/redroid:12.0.0_64only-latest
+    container_name: redroid
+    privileged: true
+    ports:
+      - "5555:5555"
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: redroid-api
+    environment:
+      - REDROID_HOST=redroid
+      - REDROID_PORT=5555
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redroid
+    restart: unless-stopped
+
