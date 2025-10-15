@@ -1,0 +1,27 @@
+# Build the Docker image
+docker build -t redroid-api .
+
+# Run the container (requires kernel modules loaded on host)
+docker run -itd --rm --privileged --name redroid-api -p 5555:5555 -p 8000:8000 redroid-api
+
+# Check container logs
+docker logs -f redroid-api
+
+# Test API health
+curl http://localhost:8000/health
+
+# Generate a session
+curl -X POST http://localhost:8000/session/generate \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://www.google.com"}'
+
+# Run Python test client
+python3 test_client.py
+
+# Stop container
+docker stop redroid-api
+
+# Required kernel modules on Ubuntu host:
+sudo modprobe binder_linux devices="binder,hwbinder,vndbinder"
+sudo modprobe ashmem_linux
+
